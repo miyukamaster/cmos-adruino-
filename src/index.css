@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Noto Sans SC", system-ui, sans-serif;
+  --font-sans: "Noto Sans SC", "Outfit", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input[type="range"] {
+    outline-color: #0284C7;
+  }
+}
+
+/* Custom tactile range slider */
+input[type="range"].lab-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: #E2E8F0;
+  cursor: pointer;
+}
+
+input[type="range"].lab-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 3px solid #0284C7;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].lab-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].lab-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 3px solid #0284C7;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Compositor-friendly educational animations */
+@keyframes wireFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes photonFall {
+  0% {
+    transform: translateY(-28px) translateX(-10px) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(46px) translateX(10px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes photonBounce {
+  0% {
+    transform: translate(-18px, -36px) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate(0px, 0px) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(26px, -42px) scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes carrierLeft {
+  0% {
+    transform: translateX(0px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-92px);
+    opacity: 0;
+  }
+}
+
+@keyframes carrierRight {
+  0% {
+    transform: translateX(0px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(92px);
+    opacity: 0;
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes packetTravel {
+  0% {
+    transform: translateX(-18px) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(0px) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(52px) scale(1);
+  }
+  100% {
+    transform: translateX(68px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes scanBeam {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(108px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes signalPulseRing {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+.anim-wire-flow {
+  stroke-dasharray: 8 8;
+  animation: wireFlow 1.1s linear infinite;
+}
+
+.anim-wire-flow-fast {
+  stroke-dasharray: 6 6;
+  animation: wireFlow 0.55s linear infinite;
+}
+
+.anim-photon-fall {
+  animation: photonFall 1.8s linear infinite;
+}
+
+.anim-photon-bounce {
+  animation: photonBounce 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.anim-carrier-left {
+  animation: carrierLeft 1.6s linear infinite;
+}
+
+.anim-carrier-right {
+  animation: carrierRight 1.6s linear infinite;
+}
+
+.anim-float-gentle {
+  animation: floatGentle 3.2s ease-in-out infinite;
+}
+
+.anim-packet {
+  animation: packetTravel 1.4s ease-in-out infinite;
+}
+
+.anim-pop-in {
+  animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-scan-beam {
+  animation: scanBeam 2.8s ease-in-out infinite;
+}
+
+.anim-pulse-ring {
+  animation: signalPulseRing 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-wire-flow,
+  .anim-wire-flow-fast,
+  .anim-photon-fall,
+  .anim-photon-bounce,
+  .anim-carrier-left,
+  .anim-carrier-right,
+  .anim-float-gentle,
+  .anim-packet,
+  .anim-scan-beam,
+  .anim-pulse-ring {
+    animation: none !important;
+  }
+}

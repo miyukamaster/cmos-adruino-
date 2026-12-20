@@ -1,0 +1,6 @@
+{
+  "name": "光感小工坊 — Arduino 64 像素单色光感触控板",
+  "description": "用生动动画带小学生看懂 64 像素（8×8）Arduino 黑白光电阵列如何感应光影变化，算出手指位置并代替触控板操控电脑。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
