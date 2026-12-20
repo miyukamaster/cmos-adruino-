@@ -1,15 +1,27 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowDown, Cpu, Play } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { PipelineSimulator } from './components/PipelineSimulator';
 import { ComponentLab } from './components/ComponentLab';
 import { TouchpadDemo } from './components/TouchpadDemo';
-import { MikutapStage } from './components/MikutapStage';
+import { MikutapStage, MikutapStageHandle } from './components/MikutapStage';
+import { WsStatusWidget } from './components/WsStatusWidget';
+import { useSensorSocket } from './hooks/useSensorSocket';
 
 export default function App() {
   const [irCutEnabled, setIrCutEnabled] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
   const [heroImgError, setHeroImgError] = useState(false);
+  const mikutapRef = useRef<MikutapStageHandle>(null);
+
+  const sensorWs = useSensorSocket({
+    onRegionDown: (region) => {
+      mikutapRef.current?.triggerRegionDown(region);
+    },
+    onRegionUp: (region, allReleased) => {
+      mikutapRef.current?.triggerRegionUp(region, allReleased);
+    },
+  });
 
   const handleStartDemo = () => {
     setIsPlaying(true);
@@ -125,8 +137,24 @@ export default function App() {
 
         <TouchpadDemo />
 
-        <MikutapStage />
+        <MikutapStage
+          ref={mikutapRef}
+          wsConnected={sensorWs.status === 'connected'}
+          wsPixels={sensorWs.pixels}
+          wsActiveRegions={sensorWs.activeRegions}
+        />
       </main>
+
+      <WsStatusWidget
+        status={sensorWs.status}
+        url={sensorWs.url}
+        onChangeUrl={sensorWs.setUrl}
+        onReconnect={sensorWs.reconnect}
+        activeRegions={sensorWs.activeRegions}
+        fps={sensorWs.fps}
+        latencyMs={sensorWs.latencyMs}
+        lastError={sensorWs.lastError}
+      />
 
       <footer className="bg-white border-t border-slate-200 py-8">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">

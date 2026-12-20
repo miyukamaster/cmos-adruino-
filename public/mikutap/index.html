@@ -115,6 +115,43 @@
           return;
         }
 
+        if (msg.type === 'mikutap-region-down') {
+          var rDown = Number(msg.region);
+          if (!Number.isInteger(rDown) || rDown < 0 || rDown > 31) return;
+          var keyCodeDown = rDown < 10 ? 48 + rDown : 55 + rDown;
+          var kd = new KeyboardEvent('keydown', {
+            bubbles: true,
+            cancelable: true,
+            key: rDown < 10 ? String(rDown) : String.fromCharCode(keyCodeDown),
+            keyCode: keyCodeDown,
+            which: keyCodeDown
+          });
+          Object.defineProperty(kd, 'keyCode', { get: function () { return keyCodeDown; } });
+          Object.defineProperty(kd, 'which', { get: function () { return keyCodeDown; } });
+          window.dispatchEvent(kd);
+          return;
+        }
+
+        if (msg.type === 'mikutap-region-up') {
+          var rUp = Number(msg.region);
+          if (!Number.isInteger(rUp) || rUp < 0 || rUp > 31) return;
+          var keyCodeUp = rUp < 10 ? 48 + rUp : 55 + rUp;
+          // Only dispatch keyup when all active regions are released (or to reset state)
+          if (msg.allReleased !== false) {
+            var ku = new KeyboardEvent('keyup', {
+              bubbles: true,
+              cancelable: true,
+              key: rUp < 10 ? String(rUp) : String.fromCharCode(keyCodeUp),
+              keyCode: keyCodeUp,
+              which: keyCodeUp
+            });
+            Object.defineProperty(ku, 'keyCode', { get: function () { return keyCodeUp; } });
+            Object.defineProperty(ku, 'which', { get: function () { return keyCodeUp; } });
+            window.dispatchEvent(ku);
+          }
+          return;
+        }
+
         if (msg.type === 'mikutap-touch') {
           var viewEl = document.getElementById('view');
           if (!viewEl) return;

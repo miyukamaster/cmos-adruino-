@@ -1,4 +1,4 @@
-import { PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { PointerEvent, forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Maximize2, Minimize2, Play, RotateCcw } from 'lucide-react';
 import {
   GRID_SIZE,
@@ -7,7 +7,19 @@ import {
   toBinary6,
 } from '../data/cmosData';
 
-export function MikutapStage() {
+export interface MikutapStageHandle {
+  triggerRegionDown: (region: number) => void;
+  triggerRegionUp: (region: number, allReleased: boolean) => void;
+}
+
+interface MikutapStageProps {
+  wsConnected?: boolean;
+  wsPixels?: number[] | null;
+  wsActiveRegions?: number[];
+}
+
+export const MikutapStage = forwardRef<MikutapStageHandle, MikutapStageProps>(
+  function MikutapStage({ wsConnected = false, wsPixels = null, wsActiveRegions = [] }, ref) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const padRef = useRef<HTMLDivElement>(null);
   const isPadDownRef = useRef(false);
@@ -23,10 +35,32 @@ export function MikutapStage() {
   const [lastIdx, setLastIdx] = useState(27);
   const [eventCount, setEventCount] = useState(0);
 
-  const monoValues = useMemo(
-    () => computeMonoFrame(fingerPos, true),
-    [fingerPos]
-  );
+  useImperativeHandle(ref, () => ({
+    triggerRegionDown(region: number) {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'mikutap-region-down', region },
+        window.location.origin
+      );
+      const col = region % 8;
+      const row = Math.floor(region / 8);
+      setFingerPos({ x: col, y: Math.min(7, row * 2 + 0.5) });
+      setLastIdx(Math.min(63, Math.min(7, row * 2) * 8 + col));
+      setEventCount((c) => c + 1);
+    },
+    triggerRegionUp(region: number, allReleased: boolean) {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'mikutap-region-up', region, allReleased },
+        window.location.origin
+      );
+    },
+  }));
+
+  const monoValues = useMemo(() => {
+    if (wsConnected && wsPixels && wsPixels.length === 64) {
+      return wsPixels.map((v) => Math.max(0, Math.min(255, Math.round((v / 1023) * 255))));
+    }
+    return computeMonoFrame(fingerPos, true);
+  }, [wsConnected, wsPixels, fingerPos]);
   const shadowCenter = useMemo(
     () => computeShadowCenter(monoValues),
     [monoValues]
@@ -292,6 +326,14 @@ export function MikutapStage() {
                   <span className="text-slate-500">联动次数</span>
                   <span className="font-bold text-slate-900">{eventCount}</span>
                 </div>
+                {wsConnected && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">硬件激活区</span>
+                    <span className="font-bold text-[#0284C7]">
+                      {wsActiveRegions.length > 0 ? wsActiveRegions.join(',') : '无'}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -303,4 +345,4 @@ export function MikutapStage() {
       </div>
     </section>
   );
-}
+});
